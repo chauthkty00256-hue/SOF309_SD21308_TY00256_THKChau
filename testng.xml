@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="V-SPORT Headless E2E Suite" verbose="2">
+    <listeners>
+        <listener class-name="org.example.ui.listeners.ScreenshotListener"/>
+    </listeners>
+
+    <test name="Chrome Headless POM Smoke &amp; Regression">
+        <groups>
+            <run>
+                <include name="smoke"/>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="org.example.e2e.VSportHeadlessE2ETest"/>
+        </classes>
+    </test>
+</suite>

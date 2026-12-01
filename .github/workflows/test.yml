@@ -1,0 +1,97 @@
+name: V-SPORT CI - Unit & Selenium Headless Tests
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+  pull_request:
+    branches:
+      - main
+      - master
+      - develop
+  workflow_dispatch:
+
+env:
+  VSPORT_MOCK_MODE: "true"
+  MAVEN_OPTS: "-Xmx1024m"
+
+jobs:
+  build-and-test:
+    name: Build, Unit Tests & Chrome Headless E2E (Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin) with Maven cache
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Set up Google Chrome & ChromeDriver (Headless Linux)
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+          install-chromedriver: true
+
+      - name: Verify Java, Maven, Chrome & ChromeDriver versions
+        run: |
+          java -version
+          mvn -version
+          "${{ steps.setup-chrome.outputs.chrome-path }}" --version
+          "${{ steps.setup-chrome.outputs.chromedriver-path }}" --version
+
+      - name: Run Unit & Mock Integration Tests (JUnit 5 - H2 + JSON)
+        id: unit-tests
+        run: |
+          mvn -B test -Dvsport.mock.mode=true
+
+      - name: Archive JUnit 5 Surefire reports
+        if: always()
+        run: |
+          mkdir -p target/ci-reports/unit-junit5
+          if [ -d target/surefire-reports ]; then
+            cp -r target/surefire-reports/* target/ci-reports/unit-junit5/ || true
+          fi
+
+      - name: Run Selenium & TestNG E2E Tests (Chrome Headless)
+        id: e2e-tests
+        if: ${{ !cancelled() }}
+        env:
+          CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
+          CHROMEDRIVER_PATH: ${{ steps.setup-chrome.outputs.chromedriver-path }}
+        run: |
+          mkdir -p screenshots
+          mvn -B test -Pe2e-testng \
+            -Dvsport.mock.mode=true \
+            -Dheadless=true \
+            -De2e.port=18080 \
+            -Dchrome.binary="${CHROME_BIN}" \
+            -Dwebdriver.chrome.driver="${CHROMEDRIVER_PATH}"
+
+      - name: Archive TestNG & Selenium reports
+        if: always()
+        run: |
+          mkdir -p target/ci-reports/e2e-testng
+          if [ -d target/surefire-reports ]; then
+            cp -r target/surefire-reports/* target/ci-reports/e2e-testng/ || true
+          fi
+
+      - name: Upload Test Reports & Screenshots Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsport-test-reports-and-screenshots
+          path: |
+            target/surefire-reports/
+            target/ci-reports/
+            screenshots/
+          if-no-files-found: warn
+          retention-days: 14

@@ -36,9 +36,9 @@
 | Mục | Trạng thái | Đường dẫn / Bằng chứng cụ thể |
 |---|---|---|
 | `src/main/` chạy local | ✅ **Đạt** | [LocalServerLauncher.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/mock/LocalServerLauncher.java) khởi chạy Tomcat 10.1 nhúng ở chế độ H2 + JSON Mock (`http://localhost:8080/`). Đã chứng minh đăng nhập thật `khach1`, `khach2`, `manager1` trong log E2E. |
-| `SPECIFICATIONS.md` | ✅ **Đạt** | [SPECIFICATIONS.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/SPECIFICATIONS.md) |
-| `TEST_PLAN.md` | ✅ **Đạt** | [TEST_PLAN.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/TEST_PLAN.md) |
-| `TEST_CASES.md` | ✅ **Đạt** | [TEST_CASES.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/TEST_CASES.md) |
+| `docs/SPECIFICATIONS.md` | ✅ **Đạt** | [docs/SPECIFICATIONS.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/SPECIFICATIONS.md) (bản chi tiết 44 KB) |
+| `docs/TEST_PLAN.md` | ✅ **Đạt** | [docs/TEST_PLAN.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/TEST_PLAN.md) (bản chi tiết 15 KB) |
+| `docs/TEST_CASES.md` | ✅ **Đạt** | [docs/TEST_CASES.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/TEST_CASES.md) (bản chi tiết 51 KB) |
 | Repo Git & lịch sử commit | ⚠️ **Cần bạn push** | Thư mục hiện chưa khởi tạo `.git` (tải dạng zip). Cần chạy `git init`, commit và push lên repo GitHub cá nhân. |
 
 ### Tuần 2 — Unit Test Controller/Service với JUnit 5

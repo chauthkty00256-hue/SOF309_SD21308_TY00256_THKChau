@@ -18,4 +18,7 @@ node_modules/
 src/main/webapp/uploads/*
 !src/main/webapp/uploads/.gitkeep
 .worktrees/
+.m2repo/
+SOF309_SD21308_TY00256_THKChau.zip
+
 

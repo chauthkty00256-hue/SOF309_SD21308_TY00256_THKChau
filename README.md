@@ -5,6 +5,37 @@
 
 ---
 
+## 🏟️ THÔNG TIN DỰ ÁN THỰC HIỆN — V-SPORT
+
+- **Sinh viên thực hiện:** `THKChau` — **MSSV:** `TY00256` — **Lớp:** `SD21308`
+- **Đề tài Web:** **V-SPORT** — Hệ thống Quản lý & Đặt sân Thể thao Trực tuyến (Đa cơ sở, 4 vai trò: Admin, Manager, Customer, Staff)
+- **Công nghệ:** Java 17, Jakarta Servlet 6.0 (Tomcat 10.1), JSP/JSTL, Hibernate 6.4 / JPA 3.1, H2 + JSON Mock Mode, JUnit 5, Mockito, Selenium WebDriver 4 (POM), TestNG, GitHub Actions CI/CD.
+- **Tài liệu dự án:**
+  - Hướng dẫn cài đặt & chạy nhanh: [`docs/CAI_DAT_VA_TRIEN_KHAI.md`](./docs/CAI_DAT_VA_TRIEN_KHAI.md)
+  - Đặc tả nghiệp vụ (Y1): [`docs/SPECIFICATIONS.md`](./docs/SPECIFICATIONS.md)
+  - Kế hoạch kiểm thử (Y2): [`docs/TEST_PLAN.md`](./docs/TEST_PLAN.md)
+  - Bộ kịch bản Test Cases (Y2): [`docs/TEST_CASES.md`](./docs/TEST_CASES.md)
+  - Tổng hợp kiểm tra & chứng minh Y1–Y6: [`docs/KIEM_TRA_VA_CHUNG_MINH_Y1_Y6.md`](./docs/KIEM_TRA_VA_CHUNG_MINH_Y1_Y6.md)
+  - Nhật ký minh chứng AI (Y6 — đủ 6 file): [`docs/ai-logs/`](./docs/ai-logs/README.md)
+  - Dàn ý & Slide bảo vệ: [`docs/SLIDE_THUYET_TRINH_SOF309.md`](./docs/SLIDE_THUYET_TRINH_SOF309.md) · [`docs/SOF309_SD21308_TY00256_THKChau_VSPORT.pptx`](./docs/SOF309_SD21308_TY00256_THKChau_VSPORT.pptx)
+
+### ⚡ Lệnh chạy kiểm thử nhanh (H2 + JSON Mock Mode — không cần SQL Server)
+```bash
+# 1. Chạy toàn bộ Unit Test, Controller Test & Mock Integration Test (JUnit 5)
+mvn test
+
+# 2. Chạy toàn bộ Selenium POM + TestNG E2E ở chế độ Chrome Headless
+mvn test -Pe2e-testng
+
+# 3. Chỉ chạy nhóm kiểm thử cốt lõi (smoke)
+mvn test -Pe2e-testng -Dgroups=smoke
+
+# 4. Mở cửa sổ Chrome thật để demo trực quan
+mvn test -Pe2e-testng -Dheadless=false
+```
+
+---
+
 ## 📌 PHẦN I. SƠ ĐỒ LUỒNG THỰC HIỆN (TIMELINE FLOW)
 
 ```mermaid

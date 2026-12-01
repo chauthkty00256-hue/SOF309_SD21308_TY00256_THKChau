@@ -1,13 +1,16 @@
-# Nhật Ký Phân Tích Stack Trace, Debug & Cấu Hình CI/CD Bằng AI (Y5 & Y6)
+# Nhật ký AI: Phân Tích Stack Trace & Debug Lỗi Kiểm Thử (Tuần 5 — Y6)
 
-- **Dự án:** V-SPORT (Java 17 / Jakarta EE / Hibernate 6 / Tomcat 10.1 nhúng / H2 + JSON Mock Mode)
-- **Mục tiêu:**
-  - **Y5:** Thiết lập pipeline CI/CD GitHub Actions (`.github/workflows/test.yml`) chạy trên `ubuntu-latest` ở chế độ giả lập H2 + JSON (không phụ thuộc SQL Server / SMTP ngoài), hỗ trợ cả Unit Test (JUnit 5) và UI E2E Selenium/TestNG ở chế độ **Chrome Headless**, tự động đóng gói và upload báo cáo + ảnh chụp màn hình lên GitHub Artifacts kể cả khi test fail (`if: always()`).
-  - **Y6:** Phân tích toàn bộ lỗi, stack trace thực tế khi biên dịch/chạy test cục bộ và headless E2E, xác định nguyên nhân gốc rễ và khắc phục triệt để trước khi đẩy lên GitHub.
+## 1. Ngữ cảnh & Mục tiêu
+- **Dự án:** V-SPORT (Java 17 / Jakarta EE / Hibernate 6 / Tomcat 10.1 nhúng / H2 + JSON Mock Mode).
+- **Mục tiêu:** Đưa các stack trace lỗi thực tế phát sinh khi biên dịch, chạy Unit Test (`mvn test`) và chạy Selenium Chrome Headless (`mvn test -Pe2e-testng`) cho AI phân tích nguyên nhân gốc rễ, sau đó tự kiểm chứng và sửa triệt để trước khi chạy CI/CD trên GitHub Actions *(chi tiết cấu hình CI/CD được ghi riêng tại `docs/ai-logs/05_github_actions_ai.md`)*.
+
+## 2. Câu lệnh đã gửi cho AI (Prompt)
+> **Prompt tiêu biểu:**
+> "Dưới đây là các stack trace thực tế khi chạy Embedded Tomcat (`LocalServerLauncher`), `mvn test` (JUnit 5 + Mockito trên H2 Mock) và `mvn test -Pe2e-testng` (Selenium Chrome Headless): `[dán stack trace ClassCastException, JdbcSQLSyntaxErrorException, cảnh báo byte-buddy-agent, lỗi RunMigrationTest, AssertionFailedError và xung đột Surefire Provider]`. Hãy phân tích nguyên nhân gốc rễ từng lỗi theo mã nguồn thực tế và đề xuất hướng sửa an toàn không làm ảnh hưởng dữ liệu chính."
 
 ---
 
-## 1. Tổng hợp các lỗi / Stack Trace gặp phải & Cách khắc phục
+## 3. Phân tích Stack Trace từ AI & Chỉnh sửa đã áp dụng của Sinh viên
 
 ### Lỗi 1: `ClassCastException` giữa 2 ClassLoader khi đăng nhập trên Tomcat nhúng (`LocalServerLauncher`)
 

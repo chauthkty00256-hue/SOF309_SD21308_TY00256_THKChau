@@ -7,11 +7,13 @@ import org.example.controller.DangNhapServlet;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,11 +22,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * Unit/Controller Test cho DangNhapServlet (Tuần 2 - Y2):
+ * Unit/Controller Test cho DangNhapServlet (Tuần 2 - Y3):
  * - Sử dụng Mockito giả lập HttpServletRequest, HttpServletResponse, HttpSession.
  * - Kiểm thử tham số hóa với @ParameterizedTest + @CsvSource.
- * - Kiểm thử ngoại lệ với assertThrows().
+ * - Kiểm thử ngoại lệ với assertThrows() và giới hạn thời gian với @Timeout.
  */
+@Timeout(value = 5, unit = TimeUnit.SECONDS)
 class DangNhapServletTest {
 
     private static final AtomicInteger IP_SEQ = new AtomicInteger(10);
@@ -51,7 +54,7 @@ class DangNhapServletTest {
             "'', 123456, false, 0",
             "khach1@vsport.vn, '', false, 0"
     })
-    @DisplayName("POST /dangnhap AJAX: kiểm thử tham số hóa bằng @CsvSource cho các vai trò và dữ liệu sai")
+    @DisplayName("TC_AUTH_01..07 | POST /dangnhap AJAX: kiểm thử tham số hóa @CsvSource cho 4 vai trò và dữ liệu sai")
     void doPost_ajaxLoginParameterized(String username, String password, boolean expectedSuccess, int expectedRole)
             throws Exception {
         HttpServletRequest req = mock(HttpServletRequest.class);
@@ -100,7 +103,7 @@ class DangNhapServletTest {
             "0999888777, 123456, false",
             "abc_invalid_phone, 123456, false"
     })
-    @DisplayName("POST /dangnhap AJAX theo số điện thoại: chuẩn hóa VN và xác thực BCrypt")
+    @DisplayName("TC_AUTH_03, TC_AUTH_06 | POST /dangnhap AJAX theo SĐT: chuẩn hóa VN (0/+84) và xác thực BCrypt")
     void doPost_phoneLoginParameterized(String rawPhone, String password, boolean expectedSuccess) throws Exception {
         HttpServletRequest req = mock(HttpServletRequest.class);
         HttpServletResponse resp = mock(HttpServletResponse.class);
@@ -139,7 +142,7 @@ class DangNhapServletTest {
             "//evil.example.com, false",
             "https://evil.example.com/phish, false"
     })
-    @DisplayName("GET /dangnhap: lọc tham số redirect để chặn lỗ hổng Open-Redirect")
+    @DisplayName("TC_AUTH_09 | GET /dangnhap: lọc tham số redirect để chặn lỗ hổng Open-Redirect")
     void doGet_sanitizesRedirectUrl(String rawRedirect, boolean expectedPreserved) throws Exception {
         HttpServletRequest req = mock(HttpServletRequest.class);
         HttpServletResponse resp = mock(HttpServletResponse.class);
@@ -160,7 +163,7 @@ class DangNhapServletTest {
     }
 
     @Test
-    @DisplayName("GET /dangnhap?action=logout chuyển hướng sang /logout")
+    @DisplayName("TC_AUTH_10 | GET /dangnhap?action=logout chuyển hướng sang /logout")
     void doGet_logoutActionRedirectsToLogout() throws Exception {
         HttpServletRequest req = mock(HttpServletRequest.class);
         HttpServletResponse resp = mock(HttpServletResponse.class);

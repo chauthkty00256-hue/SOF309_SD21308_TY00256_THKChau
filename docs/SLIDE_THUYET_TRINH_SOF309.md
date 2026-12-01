@@ -32,21 +32,21 @@
 ## Slide 3 — Cấu trúc thư mục quy chuẩn dự án
 - Chèn cây thư mục gọn:
   - `pom.xml`, `testng.xml`, `.github/workflows/test.yml`
-  - `docs/` (`SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`, `ai-logs/01..05`)
+  - `docs/` (`CAI_DAT_VA_TRIEN_KHAI.md`, `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`, `ai-logs/01..06`)
   - `src/main/` (90 Controller/Servlet, 84 JSP, Mock Layer)
-  - `src/test/` (74 file test gồm `com/poly/sof309/...` và `org/example/...`)
+  - `src/test/` (73 file test gồm `org/example/...` và `com/poly/sof309/ui/...`)
   - `screenshots/` (ảnh bằng chứng các luồng UI & ảnh lỗi tự động)
 - **Hình minh họa gợi ý:** Chụp màn hình cây thư mục trên GitHub hoặc VS Code.
 
 ---
 
-## Slide 4 — Kiểm thử đơn vị (Unit & Controller Test với JUnit 5 + Mockito — Y2)
-- **Phạm vi:** Kiểm thử tầng Controller (`DangNhapServletTest`, `DangKyControllerTest`, `KhoDichVuManagerControllerTest`, `SampleControllerTest`...) và các Service nghiệp vụ cốt lõi (Tính giá sân, Hủy/Hoàn tiền, Tách hóa đơn, Đánh giá, Mã QR sân `SanQR`).
+## Slide 4 — Kiểm thử đơn vị (Unit & Controller Test với JUnit 5 + Mockito — Y3)
+- **Phạm vi:** Kiểm thử tầng Controller (`DangNhapServletTest`, `DangNhapControllerTest`, `DangKyControllerTest`, `KhoDichVuManagerControllerTest`, `QuanLySanAndKhuyenMaiControllerTest`, `ApDungKhuyenMaiControllerTest`, `QuanLyNguoiDungAdminControllerTest`) và các Service nghiệp vụ cốt lõi (Tính giá sân, Hủy/Hoàn tiền, Tách hóa đơn, Đánh giá, Mã QR sân `SanQR`).
 - **Kỹ thuật JUnit 5 áp dụng:**
   - **Mocking Servlet:** Dùng Mockito giả lập `HttpServletRequest`, `HttpServletResponse`, `HttpSession` (kiểm tra JSON trả về, `redirectUrl`, thuộc tính session, chống Open-Redirect).
   - **Data-Driven (`@ParameterizedTest` + `@CsvSource` / `@ValueSource`):** Kiểm thử 18+ bộ tài khoản (4 vai trò, SĐT `0/+84`, mật khẩu sai, trường rỗng, số sao ngoài biên `0, -1, 6, 100`).
-  - **Exception Testing (`assertThrows()`):** Kiểm tra ném đúng ngoại lệ (`ServletException`, `IllegalArgumentException`) khi tham số null hoặc khung giờ không hợp lệ.
-- **Kết quả thực tế (`mvn test`):** **372 tests run — 0 Failures — 0 Errors (`BUILD SUCCESS`)**.
+  - **Exception & Timeout Testing (`assertThrows()`, `@Timeout`):** Kiểm tra ném đúng ngoại lệ (`ServletException`, `IllegalArgumentException`) khi tham số null/khung giờ sai và giới hạn thời gian `@Timeout(5s)`.
+- **Kết quả thực tế (`mvn test`):** **370 tests run — 0 Failures — 0 Errors (`BUILD SUCCESS`)**.
 
 ---
 
@@ -86,7 +86,7 @@
 ---
 
 ## Slide 8 — Nhật ký Phân tích Stack Trace & Debug bằng AI (Y6)
-- Trình bày 4 lỗi thực tế điển hình đã phân tích & sửa triệt để (ghi chi tiết trong `docs/ai-logs/04_debug_logs_ai.md` và `05_code_review_ai.md`):
+- Trình bày 4 lỗi thực tế điển hình đã phân tích & sửa triệt để (ghi chi tiết trong `docs/ai-logs/04_debug_logs_ai.md` và `06_code_review_ai.md`):
   1. **`ClassCastException` giữa 2 ClassLoader (`'app'` vs `ParallelWebappClassLoader`)** trên Tomcat nhúng khi Hibernate load `TaiKhoan` → Fix bằng `WebappLoader.setDelegate(true)` trong `LocalServerLauncher`.
   2. **`JdbcSQLSyntaxErrorException` lệch Schema H2 Mock** (thiếu `RequiresRefundReview`, sai `Status`→`TrangThai` trên `SanQRTokenHistory`, sai `ChiTietID`→`ChiTietKeoID` trên `ChiTietGhepKeo`, thiếu `UNIQUE` trên `SanQR`) → Đồng bộ `MockSchemaInitializer`.
   3. **Mockito `byte-buddy-agent` treo tiến trình trên JDK 21 & tương thích JDK 17** → Cấu hình `-XX:+IgnoreUnrecognizedVMOptions -XX:+EnableDynamicAgentLoading -javaagent:...` và tách 2 profile Maven (`unit-junit5`, `e2e-testng`).
@@ -95,11 +95,13 @@
 ---
 
 ## Slide 9 — Quy trình ứng dụng AI có kiểm soát (`docs/ai-logs/`)
-- Minh chứng đầy đủ 4 nhật ký AI xuyên suốt 6 tuần:
-  - `01_test_design_ai.md` — Thiết kế ca kiểm thử Controller (`@CsvSource`, `assertThrows`, cô lập `SimpleRateLimiter`).
+- Minh chứng đầy đủ **6/6 nhật ký AI** xuyên suốt 6 tuần (đúng chuẩn mẫu 4 mục điểm A):
+  - `01_test_design_ai.md` — Dùng AI + RAG sinh `TEST_PLAN.md` & 91 `TEST_CASES.md` từ `SPECIFICATIONS.md`.
+  - `02_junit_script_ai.md` — Thiết kế & sửa Unit Test Controller (`@CsvSource`, `assertThrows`, `@Timeout`, cô lập `SimpleRateLimiter`).
   - `03_selenium_pom_ai.md` — Xây dựng POM (`BasePage`, `LoginPage`, `RegisterPage`, `CrudPage`) & `ScreenshotListener`.
-  - `04_debug_logs_ai.md` — Phân tích stack trace thực tế & thiết lập `.github/workflows/test.yml`.
-  - `05_code_review_ai.md` — Code review & tối ưu tính ổn định của bộ test.
+  - `04_debug_logs_ai.md` — Phân tích 6 stack trace lỗi thực tế (ClassLoader, H2 Schema, Mockito JDK 21, Surefire).
+  - `05_github_actions_ai.md` — Cấu hình & tối ưu `.github/workflows/test.yml` (Ubuntu Chrome Headless + Upload Artifacts).
+  - `06_code_review_ai.md` — Code review, tối ưu tính ổn định & dọn mã mẫu thừa trước bảo vệ.
 - **Bài học rút ra:** Không dùng nguyên output của AI mà luôn kiểm chứng bằng thực thi thật (nhiều lỗi như `protected doPost`, `SimpleRateLimiter`, `setTimeout 1200ms` ở modal xóa chỉ lộ ra khi chạy test thật).
 
 ---
@@ -109,7 +111,7 @@
    ```powershell
    mvn test
    ```
-   → Chỉ vào dòng `Tests run: 372, Failures: 0, Errors: 0` — `BUILD SUCCESS`.
+   → Chỉ vào dòng `Tests run: 370, Failures: 0, Errors: 0` — `BUILD SUCCESS`.
 2. **Demo Selenium POM + TestNG mở cửa sổ Chrome thật (1 phút 30 giây):**
    ```powershell
    mvn test -Pe2e-testng -Dheadless=false
@@ -123,9 +125,9 @@
 
 ## Slide 11 — Tổng kết & Hướng phát triển
 - **Kết quả đạt được:** Hoàn thành 100% lộ trình 6 tuần (Y1–Y6):
-  - **372** Unit/Controller/Integration tests PASS.
+  - **370** Unit/Controller/Integration tests PASS (`0 Failures, 0 Errors`).
   - **8/8** kịch bản Selenium POM + TestNG (có full CRUD) PASS.
-  - **7/7** lần chạy CI/CD trên GitHub Actions xanh ✅ kèm báo cáo & ảnh chụp Artifacts.
+  - **Đủ 6/6** file minh chứng AI (`docs/ai-logs/01..06`) & CI/CD GitHub Actions xanh ✅ kèm báo cáo Artifacts.
 - **Hướng mở rộng:** Bổ sung JaCoCo đo độ phủ code (Code Coverage), mở rộng E2E cho luồng đặt sân + thanh toán QR giả lập, và chạy song song đa trình duyệt (Chrome + Firefox) bằng `parallel="tests"` trong TestNG.
 
 ---

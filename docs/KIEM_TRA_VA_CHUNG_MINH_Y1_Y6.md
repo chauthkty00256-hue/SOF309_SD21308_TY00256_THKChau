@@ -1,96 +1,97 @@
 # Kiểm tra & chứng minh tiến độ Y1–Y6 — V-SPORT (`SOF309_SD21308_TY00256_THKChau`)
 
-- **Ngày cập nhật kiểm tra:** 2026-12-01 (19:48)
-- **Thư mục làm việc:** `C:\Users\ASUS\Downloads\V-SPORT-main (1)\V-SPORT-main`
-- **Nguyên tắc:** Chỉ đánh dấu **Đạt** cho các hạng mục có file thật và đã chạy kiểm chứng thành công trên máy cục bộ. Các hạng mục cần tài khoản GitHub / người thuyết trình thực hiện được tách rõ ở phần cuối.
+- **Ngày cập nhật kiểm tra:** 2026-12-01 (21:48)
+- **Repository GitHub:** `https://github.com/chauthkty00256-hue/SOF309_SD21308_TY00256_THKChau`
+- **Nguyên tắc:** Chỉ đánh dấu **Đạt** cho các hạng mục có file thật và đã chạy kiểm chứng thành công.
 
 ---
 
-## 0. Tóm tắt nhanh sau khi bổ sung & kiểm chứng lại
+## 0. Tóm tắt nhanh trạng thái Y1–Y6
 
-| Tuần | Đạt | Cần thao tác từ tài khoản cá nhân / ngoài code |
-|---|---|---|
-| **Tuần 1** | 4/5 (`src/main/`, `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`) | `git init` & push lên repo GitHub cá nhân để có lịch sử commit |
-| **Tuần 2** | 5/5 (`controllers/DangNhapServletTest`, `@ParameterizedTest` + `@CsvSource`, `assertThrows`, `mvn test`, `01_test_design_ai.md`) | — |
-| **Tuần 3** | 3/3 (`ui/pages/`: `BasePage`, `LoginPage`, `RegisterPage`, `CrudPage`; `WebDriverWait`; chạy Chrome local) | (Tùy chọn) Chạy lại với `-Dheadless=false` khi demo trực tiếp cho giảng viên |
-| **Tuần 4** | 7/7 (`testng.xml`, `groups = "smoke"`, `dependsOnMethods`, `@DataProvider`, `ITestListener`, `screenshots/` 12 ảnh, `03_selenium_pom_ai.md`) | — |
-| **Tuần 5** | 2/3 (`.github/workflows/test.yml` hợp lệ YAML chạy Chrome Headless + Upload Artifacts `if: always()`, `04_debug_logs_ai.md`) | Chụp ảnh tab **Actions** & **Artifacts** sau khi push lên GitHub |
-| **Tuần 6** | 3/4 (Code review `05_code_review_ai.md`, rà soát đủ bộ `docs/ai-logs/`, đóng gói `SOF309_SD21308_TY00256_THKChau.zip`) | Slide thuyết trình (`.pptx`) |
+| Tuần | Đạt | Ghi chú / Thao tác khi bảo vệ |
+| :--- | :--- | :--- |
+| **Tuần 1 (Y1 & Y2)** | **5/5** (`src/main/`, repo GitHub `SOF309_SD21308_TY00256_THKChau`, `README.md`, `CAI_DAT_VA_TRIEN_KHAI.md`, `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`, `01_test_design_ai.md`) | — |
+| **Tuần 2 (Y3)** | **5/5** (`DangNhapServletTest` & `org.example.controller.*`, `@ParameterizedTest` + `@CsvSource`, `assertThrows`, `@Timeout`, `mvn test` PASS, `02_junit_script_ai.md`) | — |
+| **Tuần 3 (Y4 - P1)** | **3/3** (`ui/pages/`: `BasePage`, `LoginPage`, `RegisterPage`, `CrudPage`; `WebDriverWait`; chạy Chrome local) | Dùng `-Dheadless=false` khi demo trực tiếp trước giảng viên |
+| **Tuần 4 (Y4 - P2)** | **7/7** (`testng.xml`, `groups = "smoke"`, `dependsOnMethods`, `@DataProvider`, `ITestListener`, `screenshots/`, `03_selenium_pom_ai.md`) | — |
+| **Tuần 5 (Y5 & Y6)** | **3/3** (`.github/workflows/test.yml` chạy Chrome Headless + Upload Artifacts `if: always()`, `04_debug_logs_ai.md`, `05_github_actions_ai.md`) | Push bản cập nhật mới nhất lên GitHub & xác nhận tab **Actions** xanh |
+| **Tuần 6 (Y6)** | **4/4** (`06_code_review_ai.md`, đủ **6/6** file trong `docs/ai-logs/`, Slide `SOF309_SD21308_TY00256_THKChau_VSPORT.pptx`, dàn ý `SLIDE_THUYET_TRINH_SOF309.md`) | Nén lại bản `.zip` cuối cùng sau khi push commit hoàn thiện |
 
 ---
 
-## 1. Bằng chứng chạy kiểm thử thực tế (lúc 19:48 ngày 2026-12-01)
+## 1. Bằng chứng chạy kiểm thử thực tế (2026-12-01)
 
 | Hạng mục | Lệnh chạy | Kết quả thực tế | Bằng chứng log / báo cáo |
-|---|---|---|---|
-| **Unit + Controller + Mock Integration (JUnit 5)** | `mvn test` | `Tests run: 267, Failures: 0, Errors: 0, Skipped: 0` — **`BUILD SUCCESS`** (exit 0) | `target/verify-unit.log`, `target/surefire-reports/TEST-*.xml` |
-| **Selenium POM + TestNG E2E (Chrome Headless)** | `mvn test -Pe2e-testng` | `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0` — **`BUILD SUCCESS`** (exit 0) | `target/verify-e2e.log`, `target/surefire-reports/emailable-report.html`, `testng-results.xml` |
-| **Kiểm tra cú pháp YAML CI/CD** | Parse bằng SnakeYAML 2.2 | `YAML_VALID name=V-SPORT CI - Unit & Selenium Headless Tests jobs=[build-and-test] steps=9` | `.github/workflows/test.yml` |
+| :--- | :--- | :--- | :--- |
+| **Unit + Controller + Mock Integration (JUnit 5)** | `mvn test` | `Tests run: 370, Failures: 0, Errors: 0, Skipped: 1` — **`BUILD SUCCESS`** (exit 0; 1 ca skipped là UI test tùy chọn trong `LoginTest`) | `target/surefire-reports/TEST-*.xml` |
+| **Selenium POM + TestNG E2E (Chrome Headless)** | `mvn test -Pe2e-testng` | `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0` — **`BUILD SUCCESS`** (exit 0) | `target/surefire-reports/emailable-report.html`, `testng-results.xml` |
+| **Kiểm tra cú pháp YAML CI/CD** | `.github/workflows/test.yml` | Hợp lệ 100% (`ubuntu-latest`, JDK 17 Temurin, `browser-actions/setup-chrome@v1`, 9 bước) | `.github/workflows/test.yml` |
 | **Ảnh chụp màn hình UI E2E** | Sinh tự động trong lần chạy E2E | **12 file PNG** (Trang chủ, Đăng nhập sai/đúng, Đặt sân, Tài khoản, Giỏ hàng, Đăng ký validation, CRUD Create/Update/Delete) | `screenshots/01_landing_page.png` → `10_crud_deleted.png` |
 
 ---
 
 ## 2. Đối chiếu chi tiết từng tuần (Tuần 1 – Tuần 6)
 
-### Tuần 1 — Đặc tả, Kế hoạch kiểm thử, Ca kiểm thử & Chạy local
+### Tuần 1 — Khởi tạo Repo, Đặc tả, Kế hoạch & Bộ Test Cases (Y1 & Y2)
 | Mục | Trạng thái | Đường dẫn / Bằng chứng cụ thể |
-|---|---|---|
-| `src/main/` chạy local | ✅ **Đạt** | [LocalServerLauncher.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/mock/LocalServerLauncher.java) khởi chạy Tomcat 10.1 nhúng ở chế độ H2 + JSON Mock (`http://localhost:8080/`). Đã chứng minh đăng nhập thật `khach1`, `khach2`, `manager1` trong log E2E. |
-| `docs/SPECIFICATIONS.md` | ✅ **Đạt** | [docs/SPECIFICATIONS.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/SPECIFICATIONS.md) (bản chi tiết 44 KB) |
-| `docs/TEST_PLAN.md` | ✅ **Đạt** | [docs/TEST_PLAN.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/TEST_PLAN.md) (bản chi tiết 15 KB) |
-| `docs/TEST_CASES.md` | ✅ **Đạt** | [docs/TEST_CASES.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/TEST_CASES.md) (bản chi tiết 51 KB) |
-| Repo Git & lịch sử commit | ⚠️ **Cần bạn push** | Thư mục hiện chưa khởi tạo `.git` (tải dạng zip). Cần chạy `git init`, commit và push lên repo GitHub cá nhân. |
+| :--- | :---: | :--- |
+| Repo GitHub chuẩn tên | ✅ **Đạt** | `origin -> https://github.com/chauthkty00256-hue/SOF309_SD21308_TY00256_THKChau.git` |
+| `src/main/` chạy local | ✅ **Đạt** | `src/test/java/org/example/mock/LocalServerLauncher.java` khởi chạy Tomcat 10.1 nhúng ở chế độ H2 + JSON Mock (`http://localhost:8080/`). |
+| `README.md` & hướng dẫn triển khai | ✅ **Đạt** | `README.md` (có thông tin dự án V-SPORT + lệnh chạy nhanh) và `docs/CAI_DAT_VA_TRIEN_KHAI.md`. |
+| `docs/SPECIFICATIONS.md` | ✅ **Đạt** | `docs/SPECIFICATIONS.md` (đặc tả chi tiết 4 vai trò & quy tắc BR/NFR). |
+| `docs/TEST_PLAN.md` | ✅ **Đạt** | `docs/TEST_PLAN.md` (chiến lược EP/BVA/RBAC, Entry/Exit Criteria, rủi ro R-01..R-05). |
+| `docs/TEST_CASES.md` | ✅ **Đạt** | `docs/TEST_CASES.md` (91 test cases truy vết trực tiếp BR/NFR và `vsport-mock-data.json`). |
+| `docs/ai-logs/01_test_design_ai.md` | ✅ **Đạt** | Nhật ký dùng AI + RAG sinh Test Plan & Test Cases theo mẫu 4 mục. |
 
-### Tuần 2 — Unit Test Controller/Service với JUnit 5
+### Tuần 2 — Unit Test Controller/Service với JUnit 5 (Y3)
 | Mục | Trạng thái | Đường dẫn / Bằng chứng cụ thể |
-|---|---|---|
-| `src/test/java/.../controllers/` | ✅ **Đạt** | [DangNhapServletTest.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/controllers/DangNhapServletTest.java) (20 test PASS: AJAX login, phone login, open-redirect, logout, exception). |
-| `@ParameterizedTest` + `@CsvSource` | ✅ **Đạt** | 3 phương thức `@ParameterizedTest` + `@CsvSource` trong `DangNhapServletTest` (18 bộ dữ liệu) + `@ValueSource` trong `DanhGiaServiceTest`. |
-| `assertThrows()` | ✅ **Đạt** | `DangNhapServletTest.doGetAndDoPost_nullRequestThrowsException` + 6 lớp Service/Util khác (`CourtPricingServiceTest`, `CheckoutSplitBillTest`, `PhoneUtilTest`, `PayOSConfigChallengeTest`, `PasswordResetChallengeTest`, `PageResultTest`). |
-| `mvn test` | ✅ **Đạt** | **267/267 PASS** (`BUILD SUCCESS`). |
-| `docs/ai-logs/01_test_design_ai.md` | ✅ **Đạt** | [01_test_design_ai.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/ai-logs/01_test_design_ai.md) |
+| :--- | :---: | :--- |
+| Controller Unit Tests | ✅ **Đạt** | `src/test/java/org/example/controllers/DangNhapServletTest.java` (20 test PASS, gắn mã `TC_AUTH_*`, `@Timeout(5s)`) và gói `src/test/java/org/example/controller/` (`DangNhapControllerTest`, `DangKyControllerTest`, `KhoDichVuManagerControllerTest`, `QuanLySanAndKhuyenMaiControllerTest`, `ApDungKhuyenMaiControllerTest`, `QuanLyNguoiDungAdminControllerTest`). |
+| `@ParameterizedTest` + `@CsvSource` | ✅ **Đạt** | 3 phương thức `@ParameterizedTest` + `@CsvSource` trong `DangNhapServletTest` (18 bộ dữ liệu), nhiều `@CsvSource` trong `org.example.controller.*` và `@ValueSource` trong `DanhGiaServiceTest`. |
+| `assertThrows()` & `@Timeout` | ✅ **Đạt** | `assertThrows()` trong `DangNhapServletTest` và 6 lớp Service/Util; `@Timeout(5s)` trên toàn bộ các lớp Controller Test. |
+| `mvn test` | ✅ **Đạt** | **370 tests run, 0 Failures, 0 Errors** (`BUILD SUCCESS`). |
+| `docs/ai-logs/02_junit_script_ai.md` | ✅ **Đạt** | Nhật ký AI viết Unit Test JUnit 5 + Mockito (theo đúng mẫu 4 mục). |
 
-### Tuần 3 — Selenium WebDriver & Page Object Model (POM)
+### Tuần 3 — Selenium WebDriver & Page Object Model (Y4 - P1)
 | Mục | Trạng thái | Đường dẫn / Bằng chứng cụ thể |
-|---|---|---|
-| `ui/pages/BasePage.java` | ✅ **Đạt** | [BasePage.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/ui/pages/BasePage.java) (đóng gói `WebDriver`, `WebDriverWait`, `waitForPageReady()`, `type()`, `click()`, `jsClick()`). |
-| `ui/pages/LoginPage.java` | ✅ **Đạt** | [LoginPage.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/ui/pages/LoginPage.java) |
-| `ui/pages/RegisterPage.java` | ✅ **Đạt** | [RegisterPage.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/ui/pages/RegisterPage.java) |
-| `ui/pages/CrudPage.java` | ✅ **Đạt** | [CrudPage.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/ui/pages/CrudPage.java) (thao tác Create → Read/Search → Update → Delete sản phẩm trên `/manager/kho-dich-vu`). |
-| `WebDriverWait` & chạy Chrome local | ✅ **Đạt** | Đã chạy thực tế trên Chrome 158 cục bộ (`HeadlessChrome/158.0.0.0`); khi cần trình chiếu mở cửa sổ Chrome thật chạy `mvn test -Pe2e-testng -Dheadless=false`. |
+| :--- | :---: | :--- |
+| `ui/pages/BasePage.java` | ✅ **Đạt** | `src/test/java/org/example/ui/pages/BasePage.java` (`WebDriver`, `WebDriverWait`, `waitForPageReady()`, `type()`, `click()`, `jsClick()`). |
+| `ui/pages/LoginPage.java` | ✅ **Đạt** | `src/test/java/org/example/ui/pages/LoginPage.java` |
+| `ui/pages/RegisterPage.java` | ✅ **Đạt** | `src/test/java/org/example/ui/pages/RegisterPage.java` |
+| `ui/pages/CrudPage.java` | ✅ **Đạt** | `src/test/java/org/example/ui/pages/CrudPage.java` (Create → Read/Search → Update → Delete sản phẩm trên `/manager/kho-dich-vu`). |
+| `WebDriverWait` & chạy Chrome local | ✅ **Đạt** | Chạy ổn định ở cả chế độ Headless và GUI (`mvn test -Pe2e-testng -Dheadless=false`). |
 
-### Tuần 4 — TestNG nâng cao & Ảnh chụp màn hình
+### Tuần 4 — TestNG nâng cao & Ảnh chụp màn hình (Y4 - P2)
 | Mục | Trạng thái | Đường dẫn / Bằng chứng cụ thể |
-|---|---|---|
-| `testng.xml` | ✅ **Đạt** | [testng.xml](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/testng.xml) (khai báo `<listeners>` và `<groups>` gồm `smoke`, `regression`). |
+| :--- | :---: | :--- |
+| `testng.xml` | ✅ **Đạt** | `testng.xml` (khai báo `<listeners>` và `<groups>` gồm `smoke`, `regression`). |
 | `groups = "smoke"` | ✅ **Đạt** | `VSportHeadlessE2ETest`: `test01`, `test02`, `test03` thuộc `groups = {"smoke"}`; chạy riêng bằng `mvn test -Pe2e-testng -Dgroups=smoke`. |
 | `dependsOnMethods` | ✅ **Đạt** | `test04_customerPagesRenderMockData` khai báo `dependsOnMethods = {"test03_loginValidCustomerAccounts"}`. |
-| `@DataProvider` | ✅ **Đạt** | `invalidLoginData` (2 bộ dữ liệu sai) và `validCustomerAccounts` (`khach2`, `khach1`) trong [VSportHeadlessE2ETest.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/e2e/VSportHeadlessE2ETest.java). |
-| `ITestListener` | ✅ **Đạt** | [ScreenshotListener.java](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/src/test/java/org/example/ui/listeners/ScreenshotListener.java) cài đặt `ITestListener`, tự động chụp `screenshots/FAILED_<method>.png` trong `onTestFailure` (đã xác minh hoạt động thực tế trong quá trình debug). |
+| `@DataProvider` | ✅ **Đạt** | `invalidLoginData` và `validCustomerAccounts` trong `VSportHeadlessE2ETest.java`. |
+| `ITestListener` | ✅ **Đạt** | `src/test/java/org/example/ui/listeners/ScreenshotListener.java` tự động chụp `screenshots/FAILED_<method>.png` trong `onTestFailure`. |
 | `screenshots/` | ✅ **Đạt** | 12 file PNG (`01_landing_page.png` → `10_crud_deleted.png`). |
-| `docs/ai-logs/03_selenium_pom_ai.md` | ✅ **Đạt** | [03_selenium_pom_ai.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/ai-logs/03_selenium_pom_ai.md) |
+| `docs/ai-logs/03_selenium_pom_ai.md` | ✅ **Đạt** | Nhật ký AI thiết kế POM & TestNG nâng cao theo mẫu 4 mục. |
 
-### Tuần 5 — CI/CD GitHub Actions & Nhật ký Debug AI
+### Tuần 5 — CI/CD GitHub Actions & Nhật ký Debug AI (Y5 & Y6)
 | Mục | Trạng thái | Đường dẫn / Bằng chứng cụ thể |
-|---|---|---|
-| `.github/workflows/test.yml` | ✅ **Đạt (cấu hình)** | [test.yml](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/.github/workflows/test.yml): `ubuntu-latest`, JDK 17, `browser-actions/setup-chrome@v1` (Headless), chạy cả JUnit 5 và Selenium/TestNG, `actions/upload-artifact@v4` với `if: always()`. |
-| `docs/ai-logs/04_debug_logs_ai.md` | ✅ **Đạt** | [04_debug_logs_ai.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/ai-logs/04_debug_logs_ai.md) |
-| Bằng chứng chạy thật trên GitHub | ⚠️ **Cần bạn push** | Sau khi push lên GitHub, vào tab **Actions** kiểm tra workflow xanh và tải artifact `vsport-test-reports-and-screenshots`. |
+| :--- | :---: | :--- |
+| `.github/workflows/test.yml` | ✅ **Đạt** | `ubuntu-latest`, JDK 17, `browser-actions/setup-chrome@v1` (Headless), chạy cả JUnit 5 và Selenium/TestNG, `actions/upload-artifact@v4` với `if: always()`. |
+| `docs/ai-logs/04_debug_logs_ai.md` | ✅ **Đạt** | Nhật ký phân tích 6 lỗi stack trace thực tế & hướng khắc phục. |
+| `docs/ai-logs/05_github_actions_ai.md` | ✅ **Đạt** | Nhật ký AI thiết kế & tối ưu workflow CI/CD GitHub Actions. |
 
-### Tuần 6 — Code Review, Đóng gói `.zip` & Thuyết trình
+### Tuần 6 — Code Review, Đủ 6 file AI-Logs & Slide Thuyết trình (Y6)
 | Mục | Trạng thái | Đường dẫn / Bằng chứng cụ thể |
-|---|---|---|
-| Code review / tối ưu (Y6) | ✅ **Đạt** | [05_code_review_ai.md](file:///C:/Users/ASUS/Downloads/V-SPORT-main%20(1)/V-SPORT-main/docs/ai-logs/05_code_review_ai.md) |
-| Rà soát `docs/ai-logs/` | ✅ **Đạt** | Đầy đủ 4 file: `01_test_design_ai.md`, `03_selenium_pom_ai.md`, `04_debug_logs_ai.md`, `05_code_review_ai.md`. |
-| File `.zip` nộp bài | ✅ **Đạt** | `SOF309_SD21308_TY00256_THKChau.zip` ở thư mục gốc (đã loại bỏ `target/`, `.m2repo/`, `logs/`, giữ nguyên mã nguồn, test, docs, workflow, `screenshots/`). |
-| Slide thuyết trình | ⚠️ **Cần bạn làm** | Chưa có file `.pptx` — có thể lấy trực tiếp số liệu và ảnh `screenshots/` từ báo cáo này để dựng slide. |
+| :--- | :---: | :--- |
+| Code review / tối ưu | ✅ **Đạt** | `docs/ai-logs/06_code_review_ai.md` (tổng hợp 9 tối ưu kỹ thuật, đã xóa file mẫu `SampleControllerTest.java`). |
+| Đủ **6/6** file `docs/ai-logs/` | ✅ **Đạt** | `01_test_design_ai.md`, `02_junit_script_ai.md`, `03_selenium_pom_ai.md`, `04_debug_logs_ai.md`, `05_github_actions_ai.md`, `06_code_review_ai.md`. |
+| Slide & kịch bản thuyết trình | ✅ **Đạt** | `docs/SOF309_SD21308_TY00256_THKChau_VSPORT.pptx` và `docs/SLIDE_THUYET_TRINH_SOF309.md`. |
 
 ---
 
-## 3. Lệnh tự chạy lại để biểu diễn trước giảng viên
+## 3. Lệnh chạy lại để demo trước giảng viên
 
 ```powershell
-# 1. Chạy toàn bộ Unit + Controller + Mock Integration Tests (267 test)
+# 1. Chạy toàn bộ Unit + Controller + Mock Integration Tests (370 test)
 mvn test
 
 # 2. Chạy toàn bộ Selenium POM + TestNG E2E ở chế độ Chrome Headless (8 lượt chạy, có CRUD)

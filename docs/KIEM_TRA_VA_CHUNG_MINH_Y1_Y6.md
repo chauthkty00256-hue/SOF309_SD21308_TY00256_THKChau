@@ -10,7 +10,7 @@
 
 | Tuần | Đạt | Ghi chú / Thao tác khi bảo vệ |
 | :--- | :--- | :--- |
-| **Tuần 1 (Y1 & Y2)** | **5/5** (`src/main/`, chạy mượt trên Smart Tomcat 11 & `LocalServerLauncher`, repo GitHub `SOF309_SD21308_TY00256_THKChau`, `README.md`, `CAI_DAT_VA_TRIEN_KHAI.md`, `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`, `01_test_design_ai.md`) | — |
+| **Tuần 1 (Y1 & Y2)** | **5/5** (`src/main/`, chạy mượt trên Smart Tomcat 11 & `LocalServerLauncher`, repo GitHub `SOF309_SD21308_TY00256_THKChau`, `CAI_DAT_VA_TRIEN_KHAI.md`, `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`, `01_test_design_ai.md`) | — |
 | **Tuần 2 (Y3)** | **5/5** (`DangNhapServletTest` & `org.example.controller.*`, `@ParameterizedTest` + `@CsvSource`, `assertThrows`, `@Timeout`, `mvn test` PASS, `02_junit_script_ai.md`) | — |
 | **Tuần 3 (Y4 - P1)** | **3/3** (`ui/pages/`: `BasePage`, `LoginPage`, `RegisterPage`, `CrudPage`; `WebDriverWait`; chạy Chrome local) | Dùng `-Dheadless=false` khi demo trực tiếp trước giảng viên |
 | **Tuần 4 (Y4 - P2)** | **7/7** (`testng.xml`, `groups = "smoke"`, `dependsOnMethods`, `@DataProvider`, `ITestListener`, `screenshots/`, `03_selenium_pom_ai.md`) | — |
@@ -38,7 +38,7 @@
 | :--- | :---: | :--- |
 | Repo GitHub chuẩn tên | ✅ **Đạt** | `origin -> https://github.com/chauthkty00256-hue/SOF309_SD21308_TY00256_THKChau.git` |
 | `src/main/` chạy local | ✅ **Đạt** | `src/test/java/org/example/mock/LocalServerLauncher.java` khởi chạy Tomcat 10.1 nhúng ở chế độ H2 + JSON Mock (`http://localhost:8080/`). |
-| `README.md` & hướng dẫn triển khai | ✅ **Đạt** | `README.md` (có thông tin dự án V-SPORT + lệnh chạy nhanh) và `docs/CAI_DAT_VA_TRIEN_KHAI.md`. |
+| Hướng dẫn triển khai & chạy local | ✅ **Đạt** | `docs/CAI_DAT_VA_TRIEN_KHAI.md` (giữ nguyên `README.md` gốc của giảng viên). |
 | `docs/SPECIFICATIONS.md` | ✅ **Đạt** | `docs/SPECIFICATIONS.md` (đặc tả chi tiết 4 vai trò & quy tắc BR/NFR). |
 | `docs/TEST_PLAN.md` | ✅ **Đạt** | `docs/TEST_PLAN.md` (chiến lược EP/BVA/RBAC, Entry/Exit Criteria, rủi ro R-01..R-05). |
 | `docs/TEST_CASES.md` | ✅ **Đạt** | `docs/TEST_CASES.md` (91 test cases truy vết trực tiếp BR/NFR và `vsport-mock-data.json`). |

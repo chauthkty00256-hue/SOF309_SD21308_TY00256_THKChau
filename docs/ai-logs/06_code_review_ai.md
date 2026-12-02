@@ -23,7 +23,7 @@ AI tổng hợp 9 hạng mục cần tối ưu kỹ thuật và hồ sơ:
 6. Assertion ca đăng nhập sai (`test02`) ban đầu chỉ kiểm tra URL chưa đổi, chưa kiểm tra nội dung thông báo lỗi trong `#toastMessage`.
 7. Cảnh báo Maven do `org.jetbrains:annotations` dùng `<version>RELEASE</version>`.
 8. Còn sót file mẫu giả lập `SampleControllerTest.java` của template ban đầu; `DangNhapServletTest` chưa gắn đầy đủ mã `TC_AUTH_*` và `@Timeout`.
-9. Thư mục `docs/ai-logs/` trước khi rà soát mới có 4 file và bị lệch đánh số (`05_code_review_ai.md` thay vì đủ 6 file `01` → `06`); `README.md` chưa có khối tóm tắt thông tin dự án V-SPORT và lệnh chạy nhanh.
+9. Thư mục `docs/ai-logs/` trước khi rà soát mới có 4 file và bị lệch đánh số (`05_code_review_ai.md` thay vì đủ 6 file `01` → `06`); cần bổ sung hướng dẫn triển khai nhanh `docs/CAI_DAT_VA_TRIEN_KHAI.md` riêng để giữ nguyên `README.md` gốc của giảng viên.
 
 ## 4. Chỉnh sửa của Sinh viên & Lý do sửa
 
@@ -37,8 +37,8 @@ AI tổng hợp 9 hạng mục cần tối ưu kỹ thuật và hồ sơ:
 | **6** | **Assertion đăng nhập sai chưa chặt** | Bổ sung `LoginPage.waitForErrorToastMessage()` kiểm tra `#successToast.active.error` và đối chiếu nội dung `#toastMessage`. |
 | **7** | **Cảnh báo phiên bản động `RELEASE`** | Cố định `org.jetbrains:annotations` về phiên bản `26.1.0` trong `pom.xml`. |
 | **8** | **Dọn file mẫu & chuẩn hóa truy vết TC ID** | Xóa file mẫu giả lập `SampleControllerTest.java`, bổ sung mã `TC_AUTH_*` và `@Timeout` cho `DangNhapServletTest.java` để đồng bộ với `docs/TEST_CASES.md`. |
-| **9** | **Hoàn thiện đủ 6 file `docs/ai-logs/` & tài liệu** | Chuẩn hóa đủ 6 file `01_test_design_ai.md` → `06_code_review_ai.md` đúng mẫu 4 mục, bổ sung hướng dẫn triển khai `docs/CAI_DAT_VA_TRIEN_KHAI.md`, cập nhật đầu `README.md` và đồng bộ `docs/KIEM_TRA_VA_CHUNG_MINH_Y1_Y6.md`. |
-| **10** | **Rà soát trước khi push lần cuối (02/12/2026)** | Thêm `SOF309_SD21308_TY00256_THKChau/` vào `.gitignore` để chặn đẩy nhầm thư mục runtime Smart Tomcat; gỡ 2 link hỏng tới file slide đã xóa trong `README.md`; bỏ tham chiếu file SQL cũ trong `docs/CAI_DAT_VA_TRIEN_KHAI.md`; sửa đánh số mục trong `04_debug_logs_ai.md` cho đúng chuẩn 4 mục. |
+| **9** | **Hoàn thiện đủ 6 file `docs/ai-logs/` & tài liệu** | Chuẩn hóa đủ 6 file `01_test_design_ai.md` → `06_code_review_ai.md` đúng mẫu 4 mục, bổ sung hướng dẫn triển khai `docs/CAI_DAT_VA_TRIEN_KHAI.md` và đồng bộ `docs/KIEM_TRA_VA_CHUNG_MINH_Y1_Y6.md` (giữ nguyên `README.md` template gốc của giảng viên). |
+| **10** | **Rà soát trước khi push lần cuối (02/12/2026)** | Thêm `SOF309_SD21308_TY00256_THKChau/` vào `.gitignore` để chặn đẩy nhầm thư mục runtime Smart Tomcat; giữ nguyên `README.md` gốc của giảng viên; bỏ tham chiếu file SQL cũ trong `docs/CAI_DAT_VA_TRIEN_KHAI.md`; sửa đánh số mục trong `04_debug_logs_ai.md` cho đúng chuẩn 4 mục. |
 
 - **Lưu ý phản biện sau khi review:** Không xóa gói `com.poly.sof309.ui.*` vì `ManagerCrudFlowTestNGTest` và `AuthDataDrivenTestNGTest` đang được tham chiếu trong `docs/TEST_CASES.md` và phục vụ bộ kiểm thử Data-Driven bổ sung; chỉ xóa duy nhất file mẫu giả lập `SampleControllerTest.java` không gọi mã nguồn thật.
 - **Kết quả chạy lại toàn bộ sau Code Review (cập nhật 02/12/2026):**

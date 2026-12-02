@@ -19,6 +19,11 @@ src/main/webapp/uploads/*
 !src/main/webapp/uploads/.gitkeep
 .worktrees/
 .m2repo/
+.ai/
+.claude/
+.smarttomcat/
+.superpowers/
+*.iml
 SOF309_SD21308_TY00256_THKChau.zip
 
 

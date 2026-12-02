@@ -1,6 +1,6 @@
 # Kiểm tra & chứng minh tiến độ Y1–Y6 — V-SPORT (`SOF309_SD21308_TY00256_THKChau`)
 
-- **Ngày cập nhật kiểm tra:** 2026-12-01 (21:48)
+- **Ngày cập nhật kiểm tra:** 2026-12-02 (10:25)
 - **Repository GitHub:** `https://github.com/chauthkty00256-hue/SOF309_SD21308_TY00256_THKChau`
 - **Nguyên tắc:** Chỉ đánh dấu **Đạt** cho các hạng mục có file thật và đã chạy kiểm chứng thành công.
 
@@ -10,23 +10,24 @@
 
 | Tuần | Đạt | Ghi chú / Thao tác khi bảo vệ |
 | :--- | :--- | :--- |
-| **Tuần 1 (Y1 & Y2)** | **5/5** (`src/main/`, repo GitHub `SOF309_SD21308_TY00256_THKChau`, `README.md`, `CAI_DAT_VA_TRIEN_KHAI.md`, `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`, `01_test_design_ai.md`) | — |
+| **Tuần 1 (Y1 & Y2)** | **5/5** (`src/main/`, chạy mượt trên Smart Tomcat 11 & `LocalServerLauncher`, repo GitHub `SOF309_SD21308_TY00256_THKChau`, `README.md`, `CAI_DAT_VA_TRIEN_KHAI.md`, `SPECIFICATIONS.md`, `TEST_PLAN.md`, `TEST_CASES.md`, `01_test_design_ai.md`) | — |
 | **Tuần 2 (Y3)** | **5/5** (`DangNhapServletTest` & `org.example.controller.*`, `@ParameterizedTest` + `@CsvSource`, `assertThrows`, `@Timeout`, `mvn test` PASS, `02_junit_script_ai.md`) | — |
 | **Tuần 3 (Y4 - P1)** | **3/3** (`ui/pages/`: `BasePage`, `LoginPage`, `RegisterPage`, `CrudPage`; `WebDriverWait`; chạy Chrome local) | Dùng `-Dheadless=false` khi demo trực tiếp trước giảng viên |
 | **Tuần 4 (Y4 - P2)** | **7/7** (`testng.xml`, `groups = "smoke"`, `dependsOnMethods`, `@DataProvider`, `ITestListener`, `screenshots/`, `03_selenium_pom_ai.md`) | — |
-| **Tuần 5 (Y5 & Y6)** | **3/3** (`.github/workflows/test.yml` chạy Chrome Headless + Upload Artifacts `if: always()`, `04_debug_logs_ai.md`, `05_github_actions_ai.md`) | Push bản cập nhật mới nhất lên GitHub & xác nhận tab **Actions** xanh |
-| **Tuần 6 (Y6)** | **4/4** (`06_code_review_ai.md`, đủ **6/6** file trong `docs/ai-logs/`, Slide `SOF309_SD21308_TY00256_THKChau_VSPORT.pptx`, dàn ý `SLIDE_THUYET_TRINH_SOF309.md`) | Nén lại bản `.zip` cuối cùng sau khi push commit hoàn thiện |
+| **Tuần 5 (Y5 & Y6)** | **3/3** (`.github/workflows/test.yml` chạy Chrome Headless + Upload Artifacts `if: always()`, `04_debug_logs_ai.md`, `05_github_actions_ai.md`) | Push bản cập nhật cuối lên GitHub & xác nhận tab **Actions** xanh |
+| **Tuần 6 (Y6)** | **3/3 (trên Repo)** (`06_code_review_ai.md`, đủ **6/6** file trong `docs/ai-logs/`, `.gitignore` & tài liệu sạch link) | Nộp file `.zip` & Slide thuyết trình riêng trên Google Classroom / LMS |
 
 ---
 
-## 1. Bằng chứng chạy kiểm thử thực tế (2026-12-01)
+## 1. Bằng chứng chạy kiểm thử thực tế (2026-12-01 – 2026-12-02)
 
-| Hạng mục | Lệnh chạy | Kết quả thực tế | Bằng chứng log / báo cáo |
+| Hạng mục | Lệnh / Cách chạy | Kết quả thực tế | Bằng chứng log / báo cáo |
 | :--- | :--- | :--- | :--- |
+| **Khởi chạy Web cục bộ (H2 Mock Mode)** | Smart Tomcat 11 (`http://localhost:8080/Backend_java`) & `LocalServerLauncher` | Khởi động `7746 ms`, nạp 6 tài khoản mẫu, `DatSanServlet` & `JPAUtil` hoạt động ổn định | Console Tomcat 11 (02/12/2026) |
 | **Unit + Controller + Mock Integration (JUnit 5)** | `mvn test` | `Tests run: 370, Failures: 0, Errors: 0, Skipped: 1` — **`BUILD SUCCESS`** (exit 0; 1 ca skipped là UI test tùy chọn trong `LoginTest`) | `target/surefire-reports/TEST-*.xml` |
 | **Selenium POM + TestNG E2E (Chrome Headless)** | `mvn test -Pe2e-testng` | `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0` — **`BUILD SUCCESS`** (exit 0) | `target/surefire-reports/emailable-report.html`, `testng-results.xml` |
 | **Kiểm tra cú pháp YAML CI/CD** | `.github/workflows/test.yml` | Hợp lệ 100% (`ubuntu-latest`, JDK 17 Temurin, `browser-actions/setup-chrome@v1`, 9 bước) | `.github/workflows/test.yml` |
-| **Ảnh chụp màn hình UI E2E** | Sinh tự động trong lần chạy E2E | **12 file PNG** (Trang chủ, Đăng nhập sai/đúng, Đặt sân, Tài khoản, Giỏ hàng, Đăng ký validation, CRUD Create/Update/Delete) | `screenshots/01_landing_page.png` → `10_crud_deleted.png` |
+| **Ảnh chụp màn hình UI E2E & Listener** | Sinh tự động trong các lần chạy E2E | **19 file PNG** (12 ảnh quy trình `01_landing_page.png` → `10_crud_deleted.png` + 7 ảnh minh chứng tự chụp lỗi từ `ITestListener`) | `screenshots/` |
 
 ---
 
@@ -69,7 +70,7 @@
 | `dependsOnMethods` | ✅ **Đạt** | `test04_customerPagesRenderMockData` khai báo `dependsOnMethods = {"test03_loginValidCustomerAccounts"}`. |
 | `@DataProvider` | ✅ **Đạt** | `invalidLoginData` và `validCustomerAccounts` trong `VSportHeadlessE2ETest.java`. |
 | `ITestListener` | ✅ **Đạt** | `src/test/java/org/example/ui/listeners/ScreenshotListener.java` tự động chụp `screenshots/FAILED_<method>.png` trong `onTestFailure`. |
-| `screenshots/` | ✅ **Đạt** | 12 file PNG (`01_landing_page.png` → `10_crud_deleted.png`). |
+| `screenshots/` | ✅ **Đạt** | 19 file PNG (12 ảnh quy trình `01_landing_page.png` → `10_crud_deleted.png` + 7 ảnh minh chứng chụp tự động khi fail). |
 | `docs/ai-logs/03_selenium_pom_ai.md` | ✅ **Đạt** | Nhật ký AI thiết kế POM & TestNG nâng cao theo mẫu 4 mục. |
 
 ### Tuần 5 — CI/CD GitHub Actions & Nhật ký Debug AI (Y5 & Y6)
@@ -79,12 +80,12 @@
 | `docs/ai-logs/04_debug_logs_ai.md` | ✅ **Đạt** | Nhật ký phân tích 6 lỗi stack trace thực tế & hướng khắc phục. |
 | `docs/ai-logs/05_github_actions_ai.md` | ✅ **Đạt** | Nhật ký AI thiết kế & tối ưu workflow CI/CD GitHub Actions. |
 
-### Tuần 6 — Code Review, Đủ 6 file AI-Logs & Slide Thuyết trình (Y6)
+### Tuần 6 — Code Review & Đủ 6/6 file AI-Logs (Y6)
 | Mục | Trạng thái | Đường dẫn / Bằng chứng cụ thể |
 | :--- | :---: | :--- |
-| Code review / tối ưu | ✅ **Đạt** | `docs/ai-logs/06_code_review_ai.md` (tổng hợp 9 tối ưu kỹ thuật, đã xóa file mẫu `SampleControllerTest.java`). |
+| Code review / tối ưu | ✅ **Đạt** | `docs/ai-logs/06_code_review_ai.md` (tổng hợp 10 hạng mục tối ưu kỹ thuật & rà soát lần cuối trước khi nộp). |
 | Đủ **6/6** file `docs/ai-logs/` | ✅ **Đạt** | `01_test_design_ai.md`, `02_junit_script_ai.md`, `03_selenium_pom_ai.md`, `04_debug_logs_ai.md`, `05_github_actions_ai.md`, `06_code_review_ai.md`. |
-| Slide & kịch bản thuyết trình | ✅ **Đạt** | `docs/SOF309_SD21308_TY00256_THKChau_VSPORT.pptx` và `docs/SLIDE_THUYET_TRINH_SOF309.md`. |
+| Slide & file `.zip` nộp bài | 📝 **Nộp riêng LMS** | Đã loại khỏi repo Git để giữ repo gọn nhẹ; nộp kèm trên Google Classroom / LMS theo yêu cầu giảng viên. |
 
 ---
 

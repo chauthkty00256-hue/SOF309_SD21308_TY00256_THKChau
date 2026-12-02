@@ -11,8 +11,8 @@ Tài liệu này hướng dẫn nhanh cách biên dịch, khởi chạy ứng d�
 | **JDK** | JDK 17 (Temurin / OpenJDK) | Dự án cấu hình `<maven.compiler.source>17</maven.compiler.source>` |
 | **Apache Maven** | 3.8+ | Dùng để build `.war` và chạy kiểm thử Surefire |
 | **Google Chrome** | Bản ổn định mới nhất | Cần cho bộ kiểm thử giao diện Selenium 4 (Selenium Manager tự tải ChromeDriver tương thích) |
-| **Tomcat (tùy chọn)** | Tomcat 10.1+ (Jakarta EE 10) | Đã tích hợp sẵn **Embedded Tomcat 10.1.31** trong `LocalServerLauncher` nên không bắt buộc cài Tomcat rời |
-| **SQL Server (tùy chọn)** | SQL Server 2019+ | Chỉ cần khi muốn chạy với CSDL thật (`V_sport_script_V2.sql`); mặc định kiểm thử chạy **H2 In-Memory Mock Mode** |
+| **Tomcat (tùy chọn)** | Tomcat 10.1 hoặc Tomcat 11 (Jakarta EE 10+) | Đã tích hợp sẵn **Embedded Tomcat 10.1.31** trong `LocalServerLauncher` và đã kiểm chứng chạy mượt trên **Smart Tomcat 11.0.27** (`http://localhost:8080/Backend_java`) |
+| **SQL Server (tùy chọn)** | SQL Server 2019+ | Mặc định toàn bộ chạy web & kiểm thử dùng **H2 In-Memory Mock Mode** (`MockSchemaInitializer` tự dựng schema + `mock-data/vsport-mock-data.json`), không cần cài SQL Server |
 
 ---
 
@@ -43,11 +43,12 @@ Tài liệu này hướng dẫn nhanh cách biên dịch, khởi chạy ứng d�
 2. Chạy phương thức `main()` trong lớp `src/test/java/org/example/mock/LocalServerLauncher.java` (mặc định bật Mock Mode trên cổng `8080`).
 3. Truy cập `http://localhost:8080/` và đăng nhập bằng các tài khoản mẫu ở mục 2.
 
-### Cách 2: Đóng gói `.war` triển khai lên Tomcat 10.1 rời
+### Cách 2: Chạy bằng Smart Tomcat (Tomcat 10.1 / 11) hoặc đóng gói `.war`
 ```bash
 mvn clean package -DskipTests
 ```
-Copy file `target/Backend_java-1.0-SNAPSHOT.war` vào thư mục `webapps/` của Tomcat 10.1 (nếu chạy với SQL Server thật, nạp trước script `V_sport_script_V2.sql` và cấu hình kết nối DB).
+- Với **Smart Tomcat (IntelliJ IDEA)**: chạy cấu hình Tomcat 10.1 / 11 với context `/Backend_java`, ứng dụng tự bật **H2 + JSON Mock Mode** và truy cập tại `http://localhost:8080/Backend_java`.
+- Với **Tomcat rời**: copy `target/Backend_java-1.0-SNAPSHOT.war` vào thư mục `webapps/` của Tomcat 10.1 / 11.
 
 ---
 

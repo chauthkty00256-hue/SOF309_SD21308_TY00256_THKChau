@@ -17,7 +17,6 @@
   - Bộ kịch bản Test Cases (Y2): [`docs/TEST_CASES.md`](./docs/TEST_CASES.md)
   - Tổng hợp kiểm tra & chứng minh Y1–Y6: [`docs/KIEM_TRA_VA_CHUNG_MINH_Y1_Y6.md`](./docs/KIEM_TRA_VA_CHUNG_MINH_Y1_Y6.md)
   - Nhật ký minh chứng AI (Y6 — đủ 6 file): [`docs/ai-logs/`](./docs/ai-logs/README.md)
-  - Dàn ý & Slide bảo vệ: [`docs/SLIDE_THUYET_TRINH_SOF309.md`](./docs/SLIDE_THUYET_TRINH_SOF309.md) · [`docs/SOF309_SD21308_TY00256_THKChau_VSPORT.pptx`](./docs/SOF309_SD21308_TY00256_THKChau_VSPORT.pptx)
 
 ### ⚡ Lệnh chạy kiểm thử nhanh (H2 + JSON Mock Mode — không cần SQL Server)
 ```bash

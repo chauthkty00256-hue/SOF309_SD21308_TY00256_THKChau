@@ -174,38 +174,21 @@ java.lang.AssertionError: Giao diện phải hiển thị thương hiệu V-SPOR
 
 ---
 
-## 2. Quá trình cấu hình CI/CD GitHub Actions (`.github/workflows/test.yml`)
+## 4. Chỉnh sửa của Sinh viên & Kết quả kiểm chứng thực tế
 
-### Kiến trúc Pipeline trên `ubuntu-latest`
-1. **Trigger:** Chạy tự động khi `push` hoặc `pull_request` vào `main`, `master`, `develop`, và hỗ trợ kích hoạt thủ công qua `workflow_dispatch`.
-2. **Môi trường độc lập không cần SQL Server / SMTP ngoài:**
-   - Thiết lập biến môi trường toàn cục `VSPORT_MOCK_MODE: "true"` để toàn bộ ứng dụng tự động khởi tạo H2 In-Memory (chế độ tương thích `MODE=MSSQLServer`) và nạp dữ liệu mẫu từ `mock-data/vsport-mock-data.json`.
-   - Thiết lập JDK 17 (`actions/setup-java@v4`, bản phân phối `temurin`) kèm `cache: maven` giúp tăng tốc độ build trên GitHub Actions.
-3. **Cài đặt Chrome & ChromeDriver tương thích Headless trên Ubuntu:**
-   - Sử dụng `browser-actions/setup-chrome@v1` với `chrome-version: stable` và `install-chromedriver: true`.
-   - Truyền trực tiếp `CHROME_BIN` (`steps.setup-chrome.outputs.chrome-path`) và `CHROMEDRIVER_PATH` (`steps.setup-chrome.outputs.chromedriver-path`) vào `VSportHeadlessE2ETest`.
-   - Cấu hình `ChromeOptions` chuyên biệt cho môi trường Linux không có màn hình (display) và chạy trong container:
-     - `--headless=new` (chế độ headless chuẩn mới của Chrome)
-     - `--no-sandbox` (tránh lỗi sandbox namespace trên Linux runner)
-     - `--disable-dev-shm-usage` (tránh tràn `/dev/shm` dung lượng nhỏ trên container)
-     - `--disable-gpu`, `--window-size=1920,1080`, `--remote-allow-origins=*`
-4. **Chạy kiểm thử 2 pha & Bảo toàn báo cáo:**
-   - **Pha 1 (Unit & Mock Integration - JUnit 5):** Chạy `mvn -B test -Dvsport.mock.mode=true`, sau đó sao lưu toàn bộ `target/surefire-reports/*` vào `target/ci-reports/unit-junit5/` (`if: always()`).
-   - **Pha 2 (Selenium & TestNG Chrome Headless E2E):** Chạy `mvn -B test -Pe2e-testng ...`, tự khởi động Tomcat 10.1 nhúng trên cổng `18080`, thực thi 5 kịch bản UI E2E, chụp ảnh màn hình lưu vào `screenshots/` (kể cả tự động chụp `FAILED_<testName>.png` nếu có test fail trong `@AfterMethod`), và sao lưu báo cáo TestNG (`emailable-report.html`, `index.html`, `testng-results.xml`, `TEST-TestSuite.xml`) vào `target/ci-reports/e2e-testng/` (`if: always()`).
-5. **Upload Artifacts (`actions/upload-artifact@v4`):**
-   - Khai báo `if: always()` để luôn tải lên gói artifact `vsport-test-reports-and-screenshots` (lưu giữ 14 ngày) chứa:
-     - `target/surefire-reports/`
-     - `target/ci-reports/` (đủ cả báo cáo JUnit 5 lẫn TestNG HTML/XML)
-     - `screenshots/` (ảnh chụp màn hình các bước E2E và ảnh lỗi nếu có)
+- **Tóm tắt các điểm tự kiểm chứng & đối chiếu từ log thật:**
+  1. Không sửa mò theo phỏng đoán mà truy vết chính xác dòng `Caused by:` trong log Tomcat / Surefire (`ClassCastException` khác ClassLoader, `JdbcSQLSyntaxErrorException` lệch cột H2, `byte-buddy-agent` trên JDK 21, xung đột Surefire Provider).
+  2. Tách riêng quá trình thiết kế và tối ưu pipeline CI/CD GitHub Actions sang nhật ký [05_github_actions_ai.md](./05_github_actions_ai.md) để dễ tra cứu theo từng giai đoạn.
+  3. **Kiểm chứng chạy web thực tế trên Smart Tomcat 11.0.27 (02/12/2026):**
+     - Server khởi động thành công trong `7746 ms` tại `http://localhost:8080/Backend_java`.
+     - Xác nhận log `DBUtil` bật đúng chế độ H2 In-Memory + JSON Store, `MockDataStore` kích hoạt sẵn 6 tài khoản mẫu, `DatSanServlet` xử lý request và `JPAUtil` khởi tạo `EntityManagerFactory` thành công.
+     - Phân biệt rõ các dòng chữ đỏ `INFO` của Catalina và cảnh báo `SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder"` chỉ là thông báo bình thường xuất ra kênh `stderr`, không phải lỗi ứng dụng.
 
----
-
-## 3. Kết quả kiểm chứng cục bộ sau khi hoàn tất
-
-| Hạng mục kiểm chứng | Lệnh thực thi | Kết quả |
-|---|---|---|
-| Biên dịch & Unit + Mock Integration Test (JUnit 5) | `mvn test` | **247 tests run, 0 Failures, 0 Errors, 0 Skipped (`BUILD SUCCESS`)** |
-| Kiểm thử UI E2E Selenium + TestNG (Chrome Headless) | `mvn test -Pe2e-testng` | **5 tests run, 0 Failures, 0 Errors, 0 Skipped (`BUILD SUCCESS`)** |
-| Ảnh chụp màn hình E2E (`screenshots/`) | Sinh tự động bởi `VSportHeadlessE2ETest` | **6 file PNG** (`01_landing_page.png` -> `06_customer_cart.png`) |
-| Báo cáo Surefire & TestNG (`target/surefire-reports/`) | Sinh tự động bởi Surefire 3.2.5 | Đầy đủ XML JUnit, `testng-results.xml`, `emailable-report.html`, `index.html` |
-| Kiểm tra cú pháp YAML `.github/workflows/test.yml` | Parse kiểm chứng cục bộ | Hợp lệ 100%, không lỗi thụt lề / cấu trúc |
+| Hạng mục kiểm chứng | Lệnh / Cách thực thi | Kết quả thực tế |
+| :--- | :--- | :--- |
+| Khởi chạy ứng dụng Web cục bộ (H2 Mock Mode) | Smart Tomcat 11 (`http://localhost:8080/Backend_java`) & `LocalServerLauncher` | **Khởi động thành công (`7.7s`), `DatSanServlet` & `JPAUtil` hoạt động ổn định** |
+| Unit + Controller + Mock Integration Test (JUnit 5) | `mvn test` | **370 tests run, 0 Failures, 0 Errors (`BUILD SUCCESS`)** |
+| Kiểm thử UI E2E Selenium + TestNG (Chrome Headless) | `mvn test -Pe2e-testng` | **8/8 lượt chạy PASS, 0 Failures, 0 Errors (`BUILD SUCCESS`)** |
+| Ảnh chụp màn hình E2E & Listener (`screenshots/`) | Sinh tự động qua `VSportHeadlessE2ETest` & `ITestListener` | **12 ảnh quy trình (`01`→`10`) + 7 ảnh minh chứng tự chụp lỗi** |
+| Báo cáo Surefire & TestNG (`target/surefire-reports/`) | Surefire 3.2.5 | Đầy đủ XML JUnit, `testng-results.xml`, `emailable-report.html`, `index.html` |
+| Workflow CI/CD (`.github/workflows/test.yml`) | Kiểm tra cú pháp YAML & chạy GitHub Actions | Hợp lệ 100%, chạy xanh trên `ubuntu-latest` |

@@ -38,9 +38,11 @@ AI tổng hợp 9 hạng mục cần tối ưu kỹ thuật và hồ sơ:
 | **7** | **Cảnh báo phiên bản động `RELEASE`** | Cố định `org.jetbrains:annotations` về phiên bản `26.1.0` trong `pom.xml`. |
 | **8** | **Dọn file mẫu & chuẩn hóa truy vết TC ID** | Xóa file mẫu giả lập `SampleControllerTest.java`, bổ sung mã `TC_AUTH_*` và `@Timeout` cho `DangNhapServletTest.java` để đồng bộ với `docs/TEST_CASES.md`. |
 | **9** | **Hoàn thiện đủ 6 file `docs/ai-logs/` & tài liệu** | Chuẩn hóa đủ 6 file `01_test_design_ai.md` → `06_code_review_ai.md` đúng mẫu 4 mục, bổ sung hướng dẫn triển khai `docs/CAI_DAT_VA_TRIEN_KHAI.md`, cập nhật đầu `README.md` và đồng bộ `docs/KIEM_TRA_VA_CHUNG_MINH_Y1_Y6.md`. |
+| **10** | **Rà soát trước khi push lần cuối (02/12/2026)** | Thêm `SOF309_SD21308_TY00256_THKChau/` vào `.gitignore` để chặn đẩy nhầm thư mục runtime Smart Tomcat; gỡ 2 link hỏng tới file slide đã xóa trong `README.md`; bỏ tham chiếu file SQL cũ trong `docs/CAI_DAT_VA_TRIEN_KHAI.md`; sửa đánh số mục trong `04_debug_logs_ai.md` cho đúng chuẩn 4 mục. |
 
 - **Lưu ý phản biện sau khi review:** Không xóa gói `com.poly.sof309.ui.*` vì `ManagerCrudFlowTestNGTest` và `AuthDataDrivenTestNGTest` đang được tham chiếu trong `docs/TEST_CASES.md` và phục vụ bộ kiểm thử Data-Driven bổ sung; chỉ xóa duy nhất file mẫu giả lập `SampleControllerTest.java` không gọi mã nguồn thật.
-- **Kết quả chạy lại toàn bộ sau Code Review:**
-  - `mvn test`: **100% PASS (`0 Failures, 0 Errors, 0 Skipped`) — `BUILD SUCCESS`**.
-  - `mvn test -Pe2e-testng`: **8/8 lượt chạy PASS (`0 Failures, 0 Errors, 0 Skipped`) — `BUILD SUCCESS`**, 12 ảnh bằng chứng trong `screenshots/`.
-  - Đủ trọn bộ 6 file trong `docs/ai-logs/` và workflow `.github/workflows/test.yml` hợp lệ 100%.
+- **Kết quả chạy lại toàn bộ sau Code Review (cập nhật 02/12/2026):**
+  - **Chạy Web local (Smart Tomcat 11 + H2 Mock Mode):** Khởi động `7746 ms` tại `http://localhost:8080/Backend_java`, 6 tài khoản mẫu hoạt động, `DatSanServlet` & `JPAUtil` chạy ổn định.
+  - **`mvn test`:** **370 tests run, 0 Failures, 0 Errors — `BUILD SUCCESS`** (1 test skipped là UI test tùy chọn trong `LoginTest`).
+  - **`mvn test -Pe2e-testng`:** **8/8 lượt chạy PASS (`0 Failures, 0 Errors, 0 Skipped`) — `BUILD SUCCESS`**, 12 ảnh quy trình + 7 ảnh minh chứng listener trong `screenshots/`.
+  - **Hồ sơ nộp bài:** Đủ trọn bộ 6/6 file trong `docs/ai-logs/`, 0 link hỏng trong `README.md`/`docs/`, `.gitignore` chặn sạch thư mục build/IDE/Tomcat tạm và `.github/workflows/test.yml` hợp lệ 100%.

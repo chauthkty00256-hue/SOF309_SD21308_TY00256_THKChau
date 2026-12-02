@@ -1,9 +1,11 @@
-package org.example.controllers;
+package com.poly.sof309.controllers;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.example.controller.DangNhapServlet;
+import org.example.controller.MockTestEnvironment;
+import org.example.util.JPAUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,25 +19,29 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.notNull;
 import static org.mockito.Mockito.*;
 
 /**
- * Unit/Controller Test cho DangNhapServlet (Tuần 2 - Y3):
+ * [Y3] Unit/Controller Test cho DangNhapServlet đặt tại com.poly.sof309.controllers
+ * (khớp cấu trúc thư mục quy chuẩn và lệnh nghiệm thu mvn test -Dtest=*ControllerTest):
  * - Sử dụng Mockito giả lập HttpServletRequest, HttpServletResponse, HttpSession.
  * - Kiểm thử tham số hóa với @ParameterizedTest + @CsvSource.
  * - Kiểm thử ngoại lệ với assertThrows() và giới hạn thời gian với @Timeout.
  */
-@Timeout(value = 5, unit = TimeUnit.SECONDS)
-class DangNhapServletTest {
+class DangNhapServletControllerTest {
 
     private static final AtomicInteger IP_SEQ = new AtomicInteger(10);
     private final DangNhapServlet servlet = new DangNhapServlet();
 
     @BeforeAll
     static void enableMockMode() {
-        System.setProperty("vsport.mock.mode", "true");
+        MockTestEnvironment.initIsolatedMockDb();
+        // Khởi tạo sẵn H2 + Hibernate EntityManagerFactory trước khi đếm @Timeout(5s) của từng ca test
+        JPAUtil.getEntityManager().close();
     }
 
     private String nextTestIp() {
@@ -43,6 +49,7 @@ class DangNhapServletTest {
     }
 
     @ParameterizedTest(name = "[{index}] email={0} -> expectedSuccess={2}, expectedRole={3}")
+    @Timeout(value = 5, unit = TimeUnit.SECONDS)
     @CsvSource({
             "khach1@vsport.vn, 123456, true, 3",
             "khach2@vsport.vn, 123456, true, 3",
@@ -80,7 +87,6 @@ class DangNhapServletTest {
 
         String json = bodyWriter.toString();
         verify(resp).setContentType("application/json;charset=UTF-8");
-
         if (expectedSuccess) {
             assertTrue(json.contains("\"success\": true"),
                     "Kỳ vọng đăng nhập thành công cho " + username + ", thực tế: " + json);

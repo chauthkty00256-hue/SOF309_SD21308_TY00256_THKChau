@@ -1,7 +1,6 @@
 package org.example.e2e;
 
-import org.apache.catalina.startup.Tomcat;
-import org.example.mock.LocalServerLauncher;
+import com.poly.sof309.ui.tests.BaseUiTest;
 import org.example.ui.listeners.ScreenshotListener;
 import org.example.ui.pages.CrudPage;
 import org.example.ui.pages.LoginPage;
@@ -13,14 +12,13 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
+import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Listeners;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -40,7 +38,6 @@ public class VSportHeadlessE2ETest {
 
     private static final Path SCREENSHOT_DIR = Paths.get("screenshots").toAbsolutePath();
 
-    private Tomcat tomcat;
     private WebDriver driver;
     private String baseUrl;
 
@@ -56,16 +53,7 @@ public class VSportHeadlessE2ETest {
     public void setUpSuite() throws Exception {
         System.setProperty("vsport.mock.mode", "true");
         Files.createDirectories(SCREENSHOT_DIR);
-
-        String externalBaseUrl = System.getProperty("e2e.baseUrl", System.getenv("E2E_BASE_URL"));
-        if (externalBaseUrl != null && !externalBaseUrl.isBlank()) {
-            this.baseUrl = externalBaseUrl.replaceAll("/+$", "");
-        } else {
-            int port = Integer.parseInt(System.getProperty("e2e.port", "18080"));
-            this.tomcat = LocalServerLauncher.start(port);
-            this.baseUrl = "http://localhost:" + port;
-            waitForServerReady(this.baseUrl + "/", 30_000);
-        }
+        this.baseUrl = BaseUiTest.ensureServerStarted();
 
         configureChromeDriverIfPresent();
 
@@ -261,42 +249,33 @@ public class VSportHeadlessE2ETest {
     }
 
     @AfterClass(alwaysRun = true)
-    public void tearDownSuite() {
+    public void tearDownClass() {
         if (driver != null) {
             try {
                 driver.quit();
             } catch (Exception ignored) {
             }
         }
-        LocalServerLauncher.stop(tomcat);
+    }
+
+    @AfterSuite(alwaysRun = true)
+    public void tearDownSharedServer() {
+        BaseUiTest.stopSharedServer();
     }
 
     private void captureScreenshot(String fileName) throws IOException {
         if (driver instanceof TakesScreenshot ts) {
             byte[] png = ts.getScreenshotAs(OutputType.BYTES);
-            Files.write(SCREENSHOT_DIR.resolve(fileName), png);
-        }
-    }
-
-    private static void waitForServerReady(String url, long timeoutMs) throws Exception {
-        long deadline = System.currentTimeMillis() + timeoutMs;
-        Throwable lastError = null;
-        while (System.currentTimeMillis() < deadline) {
+            Path target = SCREENSHOT_DIR.resolve(fileName);
+            Path tmp = SCREENSHOT_DIR.resolve(fileName + ".tmp");
+            Files.write(tmp, png);
             try {
-                HttpURLConnection conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-                conn.setConnectTimeout(2000);
-                conn.setReadTimeout(2000);
-                conn.setRequestMethod("GET");
-                int code = conn.getResponseCode();
-                if (code >= 200 && code < 500) {
-                    return;
-                }
-            } catch (Throwable t) {
-                lastError = t;
+                Files.move(tmp, target, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException ex) {
+                Files.deleteIfExists(tmp);
+                Files.write(target, png);
             }
-            Thread.sleep(300);
         }
-        throw new IllegalStateException("Tomcat nhúng không sẵn sàng trong " + timeoutMs + "ms tại " + url, lastError);
     }
 
     private static void configureChromeDriverIfPresent() {

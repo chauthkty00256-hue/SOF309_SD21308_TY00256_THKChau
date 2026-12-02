@@ -60,8 +60,8 @@ mvn test
 ```
 - Chạy riêng 1 lớp Controller Test:
 ```bash
-mvn test -Dtest=DangNhapServletTest
-mvn test -Dtest=DangNhapControllerTest
+mvn test -Dtest=*ControllerTest
+mvn test -Dtest=DangNhapServletControllerTest
 ```
 - Báo cáo JUnit XML được lưu tại `target/surefire-reports/`.
 

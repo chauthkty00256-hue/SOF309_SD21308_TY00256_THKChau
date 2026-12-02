@@ -187,8 +187,8 @@ java.lang.AssertionError: Giao diện phải hiển thị thương hiệu V-SPOR
 | Hạng mục kiểm chứng | Lệnh / Cách thực thi | Kết quả thực tế |
 | :--- | :--- | :--- |
 | Khởi chạy ứng dụng Web cục bộ (H2 Mock Mode) | Smart Tomcat 11 (`http://localhost:8080/Backend_java`) & `LocalServerLauncher` | **Khởi động thành công (`7.7s`), `DatSanServlet` & `JPAUtil` hoạt động ổn định** |
-| Unit + Controller + Mock Integration Test (JUnit 5) | `mvn test` | **370 tests run, 0 Failures, 0 Errors (`BUILD SUCCESS`)** |
-| Kiểm thử UI E2E Selenium + TestNG (Chrome Headless) | `mvn test -Pe2e-testng` | **8/8 lượt chạy PASS, 0 Failures, 0 Errors (`BUILD SUCCESS`)** |
-| Ảnh chụp màn hình E2E & Listener (`screenshots/`) | Sinh tự động qua `VSportHeadlessE2ETest` & `ITestListener` | **12 ảnh quy trình (`01`→`10`) + 7 ảnh minh chứng tự chụp lỗi** |
+| Unit + Controller + Mock Integration Test (JUnit 5) | `mvn test` | **369 tests run, 0 Failures, 0 Errors, 0 Skipped (`BUILD SUCCESS`)** |
+| Kiểm thử UI E2E Selenium + TestNG (Chrome Headless) | `mvn test -Pe2e-testng` | **23/23 lượt chạy PASS, 0 Failures, 0 Errors, 0 Skipped (`BUILD SUCCESS`)** |
+| Ảnh chụp màn hình E2E & Listener (`screenshots/`) | Sinh tự động qua `VSportHeadlessE2ETest` & `ITestListener` | **12 ảnh quy trình (`01`→`10`)**; đã dọn các ảnh lỗi cũ từ những lần chạy thất bại trước đó (27/11) để thư mục chỉ phản ánh lần chạy PASS cuối cùng |
 | Báo cáo Surefire & TestNG (`target/surefire-reports/`) | Surefire 3.2.5 | Đầy đủ XML JUnit, `testng-results.xml`, `emailable-report.html`, `index.html` |
 | Workflow CI/CD (`.github/workflows/test.yml`) | Kiểm tra cú pháp YAML & chạy GitHub Actions | Hợp lệ 100%, chạy xanh trên `ubuntu-latest` |

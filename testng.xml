@@ -16,4 +16,18 @@
             <class name="org.example.e2e.VSportHeadlessE2ETest"/>
         </classes>
     </test>
+
+    <test name="POM Login, Data-Driven Auth &amp; Manager CRUD Flow">
+        <groups>
+            <run>
+                <include name="smoke"/>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.poly.sof309.ui.tests.LoginTest"/>
+            <class name="com.poly.sof309.ui.tests.AuthDataDrivenTestNGTest"/>
+            <class name="com.poly.sof309.ui.tests.ManagerCrudFlowTestNGTest"/>
+        </classes>
+    </test>
 </suite>

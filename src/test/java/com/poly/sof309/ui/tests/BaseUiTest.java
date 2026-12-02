@@ -1,27 +1,23 @@
 package com.poly.sof309.ui.tests;
 
 import com.poly.sof309.ui.listeners.ScreenshotTestListener;
-import org.apache.catalina.Context;
-import org.apache.catalina.WebResourceRoot;
-import org.apache.catalina.connector.Connector;
 import org.apache.catalina.startup.Tomcat;
-import org.apache.catalina.webresources.DirResourceSet;
-import org.apache.catalina.webresources.StandardRoot;
+import org.example.mock.LocalServerLauncher;
+import org.openqa.selenium.support.ui.FluentWait;
 import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeSuite;
 
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.time.Duration;
 
 /**
- * [Y4 - P2] Lớp nền cho các kịch bản Selenium + TestNG.
- * - Tự động kiểm tra máy chủ http://localhost:8080: nếu chưa chạy (ví dụ trên CI GitHub Actions),
- *   sẽ tự khởi động Embedded Tomcat 10.1 ở chế độ Mock Mode cô lập và tự tắt sau khi xong Suite.
- * - Tạo sẵn thư mục screenshots/ tại gốc dự án.
+ * [Y4 - P2] Lớp nền dùng chung cho toàn bộ kịch bản Selenium + TestNG trong testng.xml.
+ * - Khởi động DUY NHẤT 1 máy chủ Embedded Tomcat 10.1 ở chế độ H2 + JSON Mock Mode cho cả Suite
+ *   (tránh việc tắt Tomcat thứ nhất làm đóng pool HikariCP dùng chung của JVM).
+ * - Hỗ trợ truyền -De2e.baseUrl=... hoặc -Dui.baseUrl=... để chạy trên máy chủ có sẵn.
+ * - Chờ máy chủ sẵn sàng bằng FluentWait (không dùng Thread.sleep).
  */
 public abstract class BaseUiTest {
 
@@ -30,35 +26,70 @@ public abstract class BaseUiTest {
 
     @BeforeSuite(alwaysRun = true)
     public void setUpSuite() throws Exception {
-        Files.createDirectories(ScreenshotTestListener.SCREENSHOT_DIR);
-
-        String configured = System.getProperty("base.url", "http://localhost:8080");
-        if (configured == null || configured.isBlank() || configured.startsWith("${")) {
-            configured = "http://localhost:8080";
-        }
-        baseUrl = configured.endsWith("/") ? configured.substring(0, configured.length() - 1) : configured;
-
-        if (!isServerReachable(baseUrl + "/")) {
-            startIsolatedEmbeddedServer(8080);
-        }
+        ensureServerStarted();
     }
 
     @AfterSuite(alwaysRun = true)
     public void tearDownSuite() {
-        if (embeddedTomcat != null) {
-            try {
-                embeddedTomcat.stop();
-                embeddedTomcat.destroy();
-            } catch (Exception ignored) {
-            } finally {
-                embeddedTomcat = null;
-            }
+        stopSharedServer();
+    }
+
+    public static synchronized String ensureServerStarted() throws Exception {
+        Files.createDirectories(ScreenshotTestListener.SCREENSHOT_DIR);
+        if (baseUrl != null) {
+            return baseUrl;
         }
+
+        String external = firstNonBlank(
+                System.getProperty("e2e.baseUrl"),
+                System.getenv("E2E_BASE_URL"),
+                System.getProperty("ui.baseUrl"),
+                System.getenv("UI_BASE_URL")
+        );
+        if (external != null && !external.startsWith("${")) {
+            baseUrl = external.replaceAll("/+$", "");
+            return baseUrl;
+        }
+
+        int port = Integer.parseInt(firstNonBlank(
+                System.getProperty("e2e.port"),
+                System.getProperty("ui.port"),
+                "18080"
+        ));
+        java.nio.file.Path sourceJson = java.nio.file.Paths.get("mock-data", "vsport-mock-data.json").toAbsolutePath();
+        java.nio.file.Path tempDir = java.nio.file.Paths.get("target", "test-mock-data").toAbsolutePath();
+        Files.createDirectories(tempDir);
+        java.nio.file.Path isolatedJson = tempDir.resolve("vsport-ui-mock-data.json");
+        if (Files.exists(sourceJson)) {
+            Files.copy(sourceJson, isolatedJson, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            System.setProperty("vsport.mock.file", isolatedJson.toString());
+        }
+        embeddedTomcat = LocalServerLauncher.start(port);
+        baseUrl = "http://localhost:" + port;
+        waitForServerReady(baseUrl + "/", Duration.ofSeconds(30));
+        return baseUrl;
+    }
+
+    public static synchronized void stopSharedServer() {
+        if (embeddedTomcat != null) {
+            LocalServerLauncher.stop(embeddedTomcat);
+            embeddedTomcat = null;
+        }
+        baseUrl = null;
+    }
+
+    private static void waitForServerReady(String url, Duration timeout) {
+        new FluentWait<>(url)
+                .withTimeout(timeout)
+                .pollingEvery(Duration.ofMillis(300))
+                .ignoring(Exception.class)
+                .withMessage("Tomcat nhúng không sẵn sàng tại " + url)
+                .until(BaseUiTest::isServerReachable);
     }
 
     private static boolean isServerReachable(String targetUrl) {
         try {
-            HttpURLConnection conn = (HttpURLConnection) new URL(targetUrl).openConnection();
+            HttpURLConnection conn = (HttpURLConnection) URI.create(targetUrl).toURL().openConnection();
             conn.setConnectTimeout(1500);
             conn.setReadTimeout(2000);
             conn.setRequestMethod("GET");
@@ -70,44 +101,12 @@ public abstract class BaseUiTest {
         }
     }
 
-    private static void startIsolatedEmbeddedServer(int port) throws Exception {
-        Path sourceJson = Paths.get("mock-data", "vsport-mock-data.json").toAbsolutePath();
-        Path tempDir = Paths.get("target", "test-mock-data").toAbsolutePath();
-        Files.createDirectories(tempDir);
-        Path isolatedJson = tempDir.resolve("vsport-ui-mock-data.json");
-        if (Files.exists(sourceJson)) {
-            Files.copy(sourceJson, isolatedJson, StandardCopyOption.REPLACE_EXISTING);
+    private static String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) {
+                return v.trim();
+            }
         }
-        System.setProperty("vsport.mock.mode", "true");
-        System.setProperty("vsport.mock.file", isolatedJson.toString());
-
-        Path webappDir = Paths.get("src", "main", "webapp").toAbsolutePath();
-        Path classesDir = Paths.get("target", "classes").toAbsolutePath();
-        Path workDir = Paths.get("target", "tomcat-ui-work").toAbsolutePath();
-        Files.createDirectories(workDir);
-
-        Tomcat tomcat = new Tomcat();
-        tomcat.setBaseDir(workDir.toString());
-        tomcat.setPort(port);
-
-        Connector connector = new Connector("HTTP/1.1");
-        connector.setPort(port);
-        connector.setURIEncoding("UTF-8");
-        tomcat.setConnector(connector);
-
-        Context ctx = tomcat.addWebapp("", webappDir.toString());
-        ctx.setReloadable(false);
-        ctx.setParentClassLoader(BaseUiTest.class.getClassLoader());
-        org.apache.catalina.loader.WebappLoader webappLoader = new org.apache.catalina.loader.WebappLoader();
-        webappLoader.setDelegate(true);
-        ctx.setLoader(webappLoader);
-
-        WebResourceRoot resources = new StandardRoot(ctx);
-        resources.addPreResources(new DirResourceSet(resources, "/WEB-INF/classes", classesDir.toString(), "/"));
-        ctx.setResources(resources);
-
-        tomcat.start();
-        embeddedTomcat = tomcat;
-        baseUrl = "http://localhost:" + port;
+        return null;
     }
 }
